@@ -1,4 +1,5 @@
 import { ScreenShell } from '../components/ScreenShell';
+import { destinationLabel } from '../lib/destinations';
 import { BellButton, BottomNav } from '../components/TripParts';
 import { plusBrand, plusCircle28 } from '../components/icons';
 import jejuPhoto from '../assets/destination-jeju.jpg';
@@ -86,7 +87,7 @@ function ScheduleCard({ trip, onOpen }: { trip: Trip; onOpen: () => void }) {
       <DestinationThumb destination={dest} className="schedule-photo" />
       <span className="schedule-chips">
         <span className="chip chip-solid">{trip.region === 'domestic' ? '국내' : '해외'} · 저장 완료</span>
-        <span className="schedule-place">{dest ? `${dest.country} · ${dest.city}` : '여행지 미정'}</span>
+        <span className="schedule-place">{destinationLabel(dest)}</span>
       </span>
       <strong className="schedule-title">{tripTitle(trip)}</strong>
       <span className="schedule-meta">{tripDateRange(trip)}</span>

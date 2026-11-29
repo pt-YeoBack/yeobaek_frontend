@@ -22,6 +22,8 @@ export type {
   RouteResult,
 } from './core/types';
 
-// 기능 모듈이 생기면 여기에 추가
-// export { RouteMap, useRoute } from './route';        // 팀원 A
-// export { PlacePicker, PlaceSearchBox } from './place'; // 팀원 B
+// 기능 모듈
+export { RouteMap, useRoute, fetchRoute, formatDistance, formatDuration, ROUTE_MODE_LABEL } from './route';
+export type { RouteMapProps, RouteStop, RouteState } from './route';
+export { PlaceSearchBox, PlacePicker, cityOf, citiesOnTheWay } from './place';
+export type { PlaceSearchBoxProps, PlacePickerProps } from './place';

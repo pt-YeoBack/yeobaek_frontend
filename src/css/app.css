@@ -6008,7 +6008,7 @@ button.map-marker {
 
 /* 인연 화면의 conn-stage와 같은 지도 영역 */
 .recommend-stage {
-  --recommend-peek: 160px;
+  --recommend-peek: 58px;
 
   position: relative;
   flex: 1;
@@ -6180,7 +6180,7 @@ button.map-marker {
 /* 작은 모바일 화면 */
 @media (max-width: 480px) {
   .recommend-stage {
-    --recommend-peek: 160px;
+    --recommend-peek: 58px;
   }
 }
 
@@ -6436,3 +6436,391 @@ button.map-marker {
 
 
 
+
+/* ---------------------------------------------------------------------------
+   장소 검색 (src/map/place · Mobile 10 일정 추가의 "장소 / 활동" 칸)
+   --------------------------------------------------------------------------- */
+.place-search {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.place-search-picked,
+.place-search-error {
+  font-size: 11px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place-search-picked {
+  color: var(--slate-500);
+}
+
+.place-search-error {
+  color: var(--danger);
+  white-space: normal;
+}
+
+.place-search-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 264px;
+  margin: 4px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--brand-300);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.place-search-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.place-search-option strong {
+  font-size: 14px;
+  color: var(--brand-700);
+}
+
+.place-search-option span {
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.place-search-option:hover,
+.place-search-option.is-active {
+  background: var(--sky-100);
+}
+
+.place-search-empty {
+  padding: 10px;
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.activity-body .activity-location {
+  font-size: 11px;
+  color: var(--slate-500);
+}
+
+/* ---------------------------------------------------------------------------
+   오늘의 동선 (src/map/route · Mobile 12 날짜별 일정)
+   --------------------------------------------------------------------------- */
+.route-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--brand-300);
+  border-radius: 22px;
+}
+
+.route-card .section-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.route-card .choice-chips {
+  margin: 0;
+}
+
+.route-map {
+  height: 300px;
+  border-radius: 18px;
+}
+
+.route-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-700);
+}
+
+.route-summary:empty {
+  display: none;
+}
+
+.route-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mist-100);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate-600);
+}
+
+.route-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--slate-500);
+}
+
+/* ---------------------------------------------------------------------------
+   장소 고르기 — 활동 폼의 장소 버튼 · 큰 시트(지도) · 지도 위 검색창
+--------------------------------------------------------------------------- */
+.place-pick-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.place-pick-button strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--brand-600);
+}
+
+.place-pick-button span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--slate-500);
+}
+
+.place-pick-button .place-pick-placeholder {
+  font-size: 14px;
+  color: var(--slate-400, #94a3b8);
+}
+
+.place-pick-button:hover,
+.place-pick-button:focus-visible {
+  outline: none;
+  border-bottom-color: var(--brand-700);
+}
+
+.place-pick-button[aria-invalid='true'] {
+  border-bottom-color: var(--danger);
+}
+
+/* 화면 위쪽까지 끌어올린 큰 시트 */
+.sheet.is-tall {
+  height: calc(100dvh - 24px);
+  max-height: calc(100dvh - 24px);
+}
+
+.sheet.is-tall .sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.place-picker {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.place-picker-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.place-picker-stage .place-picker-map {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  border-radius: 20px;
+}
+
+/* 지도 위에 떠 있는 둥근 검색창 */
+.place-picker-search {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 5;
+}
+
+.place-picker-search .place-search input {
+  width: 100%;
+  height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--slate-200, #e2e8f0);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+  font-size: 15px;
+  color: var(--brand-700);
+}
+
+.place-picker-search .place-search input:focus {
+  outline: none;
+  border-color: var(--brand-700);
+}
+
+.place-picker-search .place-search-picked {
+  display: none;
+}
+
+.place-picker-search .place-search-error {
+  margin: 6px 12px 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.place-picker-search .place-search-list {
+  max-height: 46vh;
+  margin-top: 8px;
+  border-radius: 20px;
+}
+
+.place-picker-chosen {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--sky-100);
+  font-size: 14px;
+}
+
+.place-picker-chosen strong {
+  color: var(--brand-700);
+}
+
+.place-picker-chosen span {
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.place-picker-error {
+  font-size: 13px;
+  color: var(--slate-500);
+}
+
+.activity-body .activity-location.is-missing {
+  color: var(--slate-400, #94a3b8);
+}
+
+/* 날짜별 일정: 지도 마커와 짝인 일정 카드 */
+.rail-card.is-selected {
+  border-color: var(--brand-700);
+  box-shadow: 0 0 0 2px var(--brand-300);
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile 13 여행 일정 확인 — 실제 지도의 오늘의 동선
+--------------------------------------------------------------------------- */
+.recommend-stage .recommend-route-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.recommend-route {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.recommend-route-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.recommend-route-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--brand-700);
+}
+
+.recommend-route-head .choice-chips {
+  margin: 0;
+}
+
+.recommend-route-legs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ink-100);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--slate-600);
+}
+
+.recommend-route-legs p {
+  margin: 0;
+}
+
+.recommend-preview-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recommend-preview-num {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--brand-700);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.recommend-preview-details li.is-selected strong {
+  color: var(--accent, #2f6bff);
+  text-decoration: underline;
+}
+
+/* Mobile 13: 접힌 상태에서는 손잡이만 보이고 패널 내용은 숨긴다 (지도를 넓게) */
+.recommend-stage:not(.is-expanded) .recommend-panel-scroll {
+  display: none;
+}

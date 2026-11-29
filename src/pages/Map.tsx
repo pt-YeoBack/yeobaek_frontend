@@ -32,7 +32,7 @@ export function MapPage({ route }: { route: Extract<Route, { name: 'connections'
   // 지도 위에 얹힌 모임 목록: 접힘(카드 하나 보임) ↔ 펼침(목록 위주)
   const [expanded, setExpanded] = useState(false);
   const drag = useRef<{ y: number; moved: boolean } | null>(null);
-  const area = trips[0]?.destination?.id === 'tokyo' || !trips[0] ? '시부야' : trips[0].destination?.city ?? '시부야';
+  const area = trips[0]?.destination?.code === 'JP' || !trips[0] ? '시부야' : trips[0].destination?.city ?? '시부야';
 
   // 도우미 창이 열린 상태도 화면 기록에 남겨 새로고침·뒤로 가기 후에도 유지
   const assistantOpen = Boolean(route.assistant);
