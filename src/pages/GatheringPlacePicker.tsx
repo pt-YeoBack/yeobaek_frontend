@@ -25,6 +25,7 @@ export function GatheringPlacePicker({ provider, searcher, initial, onDone, onCl
   const [checking, setChecking] = useState(false); // 선택 완료 후 주소 찾는 중 → 버튼 글자 "주소 확인 중…"
   const [chosen, setChosen] = useState<Place | null>(null); // 선택 완료로 고른 곳 → 값이 있으면 장소명 시트가 열림
   const [name, setName] = useState(''); // 장소명 입력 칸 → "모이는 위치" 에 들어갈 글자
+  const [query, setQuery] = useState(''); // 검색칸 글자
 
   const moveTo = (at: LatLng, zoom?: number) => map.current?.setCenter(at, zoom); // 지도를 옮기면 가운데 핀이 그 자리를 가리킴
 
@@ -65,7 +66,7 @@ export function GatheringPlacePicker({ provider, searcher, initial, onDone, onCl
     const sameAsBefore = initial && Math.abs(initial.lat - at.lat) < NEAR && Math.abs(initial.lng - at.lng) < NEAR; // 전에 등록한 곳 그대로인지
     setChosen({
       provider,
-      providerPlaceId: sameAsSearched ? s.providerPlaceId : null, // 검색한 장소면 지도 회사 번호도 같이 (나중에 tbl_place 저장에 씀)
+      providerPlaceId: sameAsSearched ? s.providerPlaceId : undefined, // 검색한 장소면 지도 회사 번호도 같이 (나중에 tbl_place 저장에 씀)
       name: '',
       address: found?.address ?? `${at.lat.toFixed(5)}, ${at.lng.toFixed(5)}`,
       ...at,
@@ -91,9 +92,15 @@ export function GatheringPlacePicker({ provider, searcher, initial, onDone, onCl
           함께 모일 장소를 선택해 주세요.
         </h2>
         <PlaceSearchBox
-          searcher={searcher}
-          disabled={!ready}
-          onSelect={(p) => { // 검색 결과를 누르면 → 그곳으로 지도 이동 + 이름 기억
+          id="gathering-place-search"
+          provider={provider}
+          value={query}
+          location={searched.current ?? undefined}
+          near={initial ?? undefined}
+          placeholder="🔍 장소 이름으로 검색"
+          onChange={(text, p) => { // 검색 결과를 누르면 → 그곳으로 지도 이동 + 이름 기억
+            setQuery(text);
+            if (!p) return;
             searched.current = p;
             moveTo(p, 17);
           }}

@@ -94,11 +94,16 @@ export interface MapEngine {
 // 아래는 기능 모듈이 구현할 자리 (core 에서는 타입만 정한다)
 // ---------------------------------------------------------------------------
 
+export interface SearchOptions {
+  /** 이 나라(ISO alpha-2, 예: JP) 안의 결과만. 'ZZ'(기타) 이거나 없으면 제한 없음 */
+  country?: string;
+}
+
 /** 팀원 B — 장소 검색 · 주소 변환 (engines/{google,kakao}/search.ts 에 구현) */
 export interface PlaceSearcher {
   readonly provider: MapProviderId;
   /** 장소 이름 · 주소로 검색 (near 가 있으면 그 주변 우선) */
-  search(query: string, near?: LatLng): Promise<Place[]>;
+  search(query: string, near?: LatLng, options?: SearchOptions): Promise<Place[]>;
   /** 좌표 → 주소 (지도를 눌러 위치를 고를 때) */
   reverseGeocode(at: LatLng): Promise<Place | null>;
 }
@@ -112,6 +117,14 @@ export interface RouteLeg {
   distanceM: number;
   durationSec: number;
   path: LatLng[];
+  /** 이 구간만 직선으로 이었으면 true */
+  approximate?: boolean;
+  /** 이 구간을 계산한 곳: google · kakao · tmap · straight */
+  provider?: string;
+  /** 이 구간에 쓴 수단 (도시 간 이동이면 요청한 수단과 다를 수 있다: 도보 → 대중교통) */
+  mode?: RouteMode;
+  /** 두 곳이 30km 넘게 떨어진 '도시 간 이동' 구간 */
+  interCity?: boolean;
 }
 
 export interface RouteResult {
@@ -122,4 +135,6 @@ export interface RouteResult {
   legs: RouteLeg[];
   /** 실제 경로를 못 받아 직선으로 이었으면 true → 점선 + "대략적인 동선" 표시 */
   approximate: boolean;
+  /** 경로를 계산한 곳: google · kakao · tmap · straight(전부 직선) */
+  provider?: string;
 }

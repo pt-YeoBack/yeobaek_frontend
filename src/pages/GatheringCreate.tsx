@@ -11,11 +11,12 @@ import { useNav } from '../lib/navigation';
 // [지도] //수정 구글 키를 받아서 주석 해제 : 지도 모듈은 src/map/index.ts 에서만 import (가이드 규칙)
 //  //수정 지도는 화면 가득 여는 GatheringPlacePicker(같은 pages 폴더)가 그려요 → 여기서는 회사 · 검색기만 고름
 //  providerForRegion = 국내/해외에 맞는 지도 회사 고르기, searcherFor = 그 회사의 장소 검색기
-import { providerForRegion, savePlace, searcherFor, type Place } from '../map'; // //수정 savePlace 추가 → 고른 장소를 서버(tbl_place)에 저장하고 번호 받기
+import { savePlace } from '../api/places';
+import { searcherFor, type Place } from '../map'; // //수정 savePlace 추가 → 고른 장소를 서버(tbl_place)에 저장하고 번호 받기
 import { GatheringPlacePicker } from './GatheringPlacePicker'; // //추가 "지도" 를 누르면 열리는 화면 가득 지도 (당근 거래 희망 장소처럼)
 // //추가 로그인한 내 정보(회원 번호) 꺼내기 → 방금 만든 모임의 모임장이 나인지 표시하는 데 사용
 import { getSessionUser } from '../lib/session';
-import { tripDates, useTrips } from '../lib/tripStore';
+import { mapProviderOf, tripDates, useTrips } from '../lib/tripStore';
 import { GatheringKind, useWorld } from '../lib/worldStore';
 
 const MAX_PHOTOS = 10;
@@ -108,7 +109,7 @@ export function GatheringCreate() {
 
   const trip = trips[0];
   // [지도] //수정 주석 해제 : 국내 → 카카오, 해외 → 구글 (카카오 키가 아직 없어서 지금은 둘 다 구글)
-  const mapProvider = providerForRegion(trip?.destination?.region);
+  const mapProvider = trip ? mapProviderOf(trip) : 'kakao';
   const dateOptions = trip && tripDates(trip).length ? tripDates(trip) : Array.from({ length: 7 }, (_, i) => addDays(todayISO(), i));
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 

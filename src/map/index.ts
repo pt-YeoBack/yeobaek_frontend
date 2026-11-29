@@ -9,6 +9,8 @@ export { MapView } from './core/MapView';
 export type { MapViewProps } from './core/MapView';
 export { resolveProvider, providerForCountry, isInKorea } from './core/region';
 export { hasKey, DEFAULT_CENTER, DEFAULT_ZOOM, MAP_COLORS } from './core/config';
+/** 공급자 id → 장소 검색기 (지도와 검색은 같은 회사로) */
+export { getSearcher as searcherFor } from './core/engines';
 export type {
   LatLng,
   MapHandle,
@@ -22,6 +24,8 @@ export type {
   RouteResult,
 } from './core/types';
 
-// 기능 모듈이 생기면 여기에 추가
-// export { RouteMap, useRoute } from './route';        // 팀원 A
-// export { PlacePicker, PlaceSearchBox } from './place'; // 팀원 B
+// 기능 모듈
+export { RouteMap, useRoute, fetchRoute, formatDistance, formatDuration, ROUTE_MODE_LABEL } from './route';
+export type { RouteMapProps, RouteStop, RouteState } from './route';
+export { PlaceSearchBox, PlacePicker, cityOf, citiesOnTheWay } from './place';
+export type { PlaceSearchBoxProps, PlacePickerProps } from './place';

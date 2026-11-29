@@ -101,6 +101,7 @@ export function BottomSheet({
   children,
   footer,
   placement = 'bottom',
+  size = 'auto',
 }: {
   title: string;
   onClose: () => void;
@@ -108,6 +109,8 @@ export function BottomSheet({
   footer?: ReactNode;
   /** bottom: 아래에서 올라오는 시트 · center: 화면 가운데 대화상자 */
   placement?: 'bottom' | 'center';
+  /** auto: 내용만큼 · tall: 화면 위쪽까지 끌어올린 큰 시트 (지도 등) */
+  size?: 'auto' | 'tall';
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -131,7 +134,7 @@ export function BottomSheet({
 
   return (
     <div className={`sheet-backdrop ${placement === 'center' ? 'is-center' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`sheet ${placement === 'center' ? 'is-center' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panelRef} tabIndex={-1}>
+      <div className={`sheet ${placement === 'center' ? 'is-center' : ''} ${size === 'tall' ? 'is-tall' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panelRef} tabIndex={-1}>
         <div className="sheet-header">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="sheet-close" onClick={onClose} aria-label="닫기" data-sheet-close>
