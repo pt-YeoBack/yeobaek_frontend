@@ -13,6 +13,7 @@ export { hasKey, DEFAULT_CENTER, DEFAULT_ZOOM, MAP_COLORS } from './core/config'
 export { getSearcher as searcherFor } from './core/engines';
 export type {
   LatLng,
+  LatLngBounds,
   MapHandle,
   MapMarker,
   MapPolyline,
