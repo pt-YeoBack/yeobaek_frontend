@@ -83,7 +83,7 @@ const markers: MapMarker[] = places.map((p, i) => ({
 | `polylines` | 선 목록. `dashed`는 점선 (대략적인 동선) |
 | `fitToContent` | 마커와 선이 바뀔 때마다 전부 보이게 맞춤 |
 | `onMapClick` | 지도 빈 곳 클릭 좌표 |
-| `onReady` | `MapHandle`(이동 `setCenter`, 맞추기 `fitBounds`, 원본 `native`) |
+| `onReady` | `MapHandle`(이동 `setCenter`, 맞추기 `fitBounds`, 보이는 영역 `getBounds`, 멈춤 알림 `onIdle`, 원본 `native`) |
 | `children` | 지도 위에 겹쳐 올릴 요소 (검색창, 버튼 등) |
 
 **주의:** `markers`나 `polylines` 배열을 매 렌더마다 새로 만들면 매번 다시 그립니다. `useMemo`로 만들어 주세요.
