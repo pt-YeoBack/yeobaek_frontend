@@ -14,6 +14,12 @@ export interface LatLng {
   lng: number;
 }
 
+/** 지도에 보이는 사각형 영역 (남서 · 북동 모서리) */
+export interface LatLngBounds {
+  sw: LatLng;
+  ne: LatLng;
+}
+
 /**
  * 장소 — 백엔드 tbl_place 와 같은 모양
  * 같은 장소라도 공급자마다 id 가 다르므로 provider + providerPlaceId 로 구분한다.
@@ -35,6 +41,10 @@ export interface MapMarker {
   position: LatLng;
   /** 마커 안 글자 (동선 순서 번호 '1', '2' 등). 없으면 점 모양 */
   label?: string;
+  /** 점 오른쪽에 붙는 이름표 (예: 모임 '라멘 같이 먹어요 · 3/6명'). 없으면 점만 */
+  text?: string;
+  /** 흐리게 (예: 모집 마감된 모임) */
+  dimmed?: boolean;
   /** 마우스를 올렸을 때 · 스크린리더용 이름 */
   title?: string;
   /** 'brand'(기본) · 'accent' · 'muted' 또는 #rrggbb */
@@ -70,6 +80,10 @@ export interface MapHandle {
   setMarkers(markers: MapMarker[]): void;
   /** 선 전체를 이 목록으로 바꾼다 */
   setPolylines(lines: MapPolyline[]): void;
+  /** 지금 보이는 영역 (지도가 아직 그려지기 전이면 null) */
+  getBounds(): LatLngBounds | null;
+  /** 이동 · 확대가 끝나 지도가 멈췄을 때. 해제 함수를 돌려준다 */
+  onIdle(listener: () => void): () => void;
   /** 지도 빈 곳 클릭. 해제 함수를 돌려준다 */
   onClick(listener: (at: LatLng) => void): () => void;
   /** 지도 영역 크기가 바뀌었을 때 다시 그리기 */

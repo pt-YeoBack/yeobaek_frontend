@@ -30,6 +30,7 @@ import { errorReason } from './error';
 // import type: "모양(타입)만" 가져와요. 실행되는 코드는 가져오지 않아요.
 //  Gathering = 화면이 쓰는 모임 한 개의 모양, Member = 참여자 한 명의 모양 (lib/worldStore.tsx 에 정의)
 import type { Gathering, Member } from '../lib/worldStore';
+import type { LatLngBounds } from '../map';
 
 // ---------------------------------------------------------------------------
 // 서버와 주고받는 값의 모양 (백엔드 DTO 와 이름이 똑같아야 해요)
@@ -71,6 +72,10 @@ export interface ServerTogether {
   coverFileId?: number | null;    // //추가 대표 사진 번호 → 목록 카드 사진 (백엔드 TogetherDTO.coverFileId 와 같은 이름)
   joined?: boolean;               // //추가 내가 참여 중인지 → 목록 카드 "참여 중" 표시 · "참여한 모임만 보기" 필터에 사용
   photoIds?: number[];            // //추가 사진 번호 전부 (상세에서만 옴) → 상세 화면 사진 줄에 사용
+  // 지도 화면 목록(GET /api/together/map)에서만 옴: 모임 장소 좌표 · 주소 (tbl_place)
+  placeLat?: number | null;
+  placeLng?: number | null;
+  placeAddress?: string | null;
 }
 
 /** 서버가 보내 주는 참여자 한 명 (백엔드 TogetherMemberDTO). 본명은 없고 닉네임(memberAlias)만 있어요 */
@@ -133,6 +138,28 @@ export async function createTogether(req: CreateTogetherRequest): Promise<{ ok: 
 export async function fetchTogethers(): Promise<{ ok: true; list: ServerTogether[] } | Fail> {
   try {
     const { data } = await ajax.get('/together');
+    return { ok: true, list: data as ServerTogether[] };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** 지도에 보이는 영역 안의 모임 (장소를 고른 모임만, 끝난 모임 제외, 좌표 포함) */
+export async function fetchTogethersInBounds(bounds: LatLngBounds): Promise<{ ok: true; list: ServerTogether[] } | Fail> {
+  try {
+    const { data } = await ajax.get('/together/map', {
+      params: { swLat: bounds.sw.lat, swLng: bounds.sw.lng, neLat: bounds.ne.lat, neLng: bounds.ne.lng },
+    });
+    return { ok: true, list: data as ServerTogether[] };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** 장소를 지도에서 고르지 않은 모임 (지도에 찍을 수 없어 목록에서 따로 묶는다) */
+export async function fetchTogethersWithoutPlace(): Promise<{ ok: true; list: ServerTogether[] } | Fail> {
+  try {
+    const { data } = await ajax.get('/together/no-place');
     return { ok: true, list: data as ServerTogether[] };
   } catch (error) {
     return fail(error);
@@ -256,7 +283,9 @@ export function toGathering(t: ServerTogether, myId: number | null, members: Ser
     end,
     place,
     placeId: t.placeId, // [지도] //수정 주석 해제 : 모임장이 정한 장소 번호 → 상세 화면 "지도로 확인해보아요"
-    placeDetail: '직접 입력한 장소',
+    position: t.placeLat != null && t.placeLng != null ? { lat: t.placeLat, lng: t.placeLng } : undefined, // 지도 화면 마커 위치
+    placeAddress: t.placeAddress ?? undefined,
+    placeDetail: t.placeAddress || (t.placeId ? '지도에서 고른 장소' : '장소를 지도에서 고르지 않았어요'),
     meetNote: `${start} ${place}에서 만나요.`,
     maxPeople: t.togetherMaxMember,
     photo: t.coverFileId ? photoUrl(t.coverFileId) : undefined, // //추가 대표 사진 → 카드 · 상세 맨 위 큰 사진 (gatheringPhoto 가 그대로 씀)

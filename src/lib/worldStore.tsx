@@ -8,7 +8,8 @@
  */
 import type { Visibility } from '../components/ProfileInfo';
 import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
-import { addDays, ISODate } from './dates';
+import type { LatLng } from '../map';
+import type { ISODate } from './dates';
 import { DEFAULT_PREFS, NearbyPrefs } from './nearby';
 import { newId } from './tripStore';
 
@@ -72,6 +73,9 @@ export interface Gathering {
   server?: boolean;
   /** //추가 서버 모임 번호 (tbl_get_together.id). 서버에 요청 보낼 때 이 번호를 써요 */
   serverId?: number;
+  /** 지도 화면에서 받은 모임 장소 좌표 · 주소 (장소를 지도에서 고르지 않은 모임은 없음) */
+  position?: LatLng;
+  placeAddress?: string;
   placeId?: number | null; // [지도] //수정 주석 해제 : 지도에 핀을 찍을 장소 번호 (tbl_place.id) → 없으면 장소 이름만 있는 모임
   /** //추가 서버가 세어 준 지금 인원 (모임장 포함). 화면의 "4 / 6명" 의 4 */
   count?: number;
@@ -124,110 +128,8 @@ export interface AssistantMessage {
 }
 
 // ---------------------------------------------------------------------------
-// Figma 예시 모임 (Mobile 16~19 · 21 · 22)
+// Figma 예시 모임 대화 (예시 모임 데이터는 지웠고, 대화 예시만 남아 있다)
 // ---------------------------------------------------------------------------
-
-/** 예시 모임 날짜는 첫 여행의 1·2일차에 맞춘다 (여행이 없으면 Figma 날짜 2026-11-09) */
-export function sampleGatherings(baseDate: ISODate | null): Gathering[] {
-  const d1 = baseDate ?? '2026-11-09';
-  return [
-    {
-      id: 'sample-sushi',
-      kind: 'dining',
-      distance: '근처',
-      title: '시부야에서 초밥 한 끼',
-      description: '오늘 저녁, 각자의 여행 이야기를 나눠요.',
-      date: d1,
-      start: '19:00',
-      end: '20:00',
-      place: '우오베이 시부야 도겐자카점',
-      placeDetail: '2-29-11 도겐자카 · 도보 약 10분',
-      meetNote: '18:50 식당 입구에서 만나요.',
-      extraNote: '사용자 고정 저녁 약속 · 식당 예약 확약 아님\n식당 입구에서 함께 만나요.',
-      maxPeople: 6,
-      members: [
-        { nickname: '초밥산책', role: '모임장' },
-        { nickname: '도쿄한바퀴' },
-        { nickname: '느린 발걸음' },
-      ],
-      photo: 'sushi',
-      sample: true,
-      x: 26,
-      y: 52,
-    },
-    {
-      id: 'sample-asakusa',
-      kind: 'sightseeing',
-      distance: '다른 지역',
-      title: '아사쿠사 아침 산책',
-      description: '사람이 적은 아침, 천천히 걸어요.',
-      date: addDays(d1, 1),
-      start: '09:00',
-      end: '10:00',
-      place: '가미나리몬 앞',
-      placeDetail: '시부야에서 지하철 약 40분',
-      meetNote: '08:50 가미나리몬 앞에서 만나요.',
-      maxPeople: 6,
-      members: [
-        { nickname: '아침빛', role: '모임장', icon: 'sun' },
-        { nickname: '골목사진가', icon: 'camera' },
-        { nickname: '구름여행', icon: 'cloud' },
-        { nickname: '느린 발걸음', icon: 'heart' },
-      ],
-      photo: 'asakusa',
-      sample: true,
-      x: 60,
-      y: 14,
-    },
-    // Figma에는 카드가 2장뿐이라, 같은 템플릿으로 예시 모임 2개를 더 넣었습니다 (임의 추가)
-    {
-      id: 'sample-cafe',
-      kind: 'dining',
-      distance: '근처',
-      title: '시부야 골목 카페 한 잔',
-      description: '오후의 여백에 조용한 카페에서 쉬어 가요.',
-      date: addDays(d1, 2),
-      start: '15:00',
-      end: '16:00',
-      place: '시부야 오쿠시부 카페 거리',
-      placeDetail: '시부야역에서 도보 약 12분',
-      meetNote: '14:50 카페 거리 입구에서 만나요.',
-      extraNote: '각자 주문 · 예약 없음\n자리가 없으면 근처 카페로 옮겨요.',
-      maxPeople: 4,
-      members: [
-        { nickname: '라테한모금', role: '모임장' },
-        { nickname: '오후산책' },
-      ],
-      photo: 'cafe',
-      sample: true,
-      x: 18,
-      y: 30,
-    },
-    {
-      id: 'sample-skytree',
-      kind: 'sightseeing',
-      distance: '다른 지역',
-      title: '스미다강 스카이트리 노을 산책',
-      description: '강을 따라 걸으며 노을과 스카이트리를 봐요.',
-      date: addDays(d1, 3),
-      start: '17:00',
-      end: '18:30',
-      place: '아사쿠사역 4번 출구',
-      placeDetail: '시부야에서 지하철 약 35분',
-      meetNote: '16:50 아사쿠사역 4번 출구에서 만나요.',
-      maxPeople: 6,
-      members: [
-        { nickname: '노을수집가', role: '모임장', icon: 'sun' },
-        { nickname: '강변러너', icon: 'footprints' },
-        { nickname: '필름한롤', icon: 'camera' },
-      ],
-      photo: 'tokyo',
-      sample: true,
-      x: 50,
-      y: 82,
-    },
-  ];
-}
 
 /** Figma Mobile 19의 대화 (예시 참여자 메시지) */
 const SAMPLE_CHATS: Record<string, ChatMessage[]> = {
@@ -323,7 +225,7 @@ export function WorldProvider({
   // //수정 서버 모임을 맨 앞에 붙임 → 목록 = 서버 모임 + 내가 만든 데모 모임 + 예시 모임
   //  useMemo: 재료(의존성 배열)가 바뀔 때만 다시 계산하고, 아니면 전에 만든 목록을 재사용해요
   const gatherings = useMemo(
-    () => [...data.serverGatherings, ...data.createdGatherings, ...sampleGatherings(baseDate)],
+    () => [...data.serverGatherings, ...data.createdGatherings],
     [data.serverGatherings, data.createdGatherings, baseDate],
   );
 

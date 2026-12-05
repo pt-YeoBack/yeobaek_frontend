@@ -125,6 +125,18 @@ function createHandle(container: HTMLElement, options: { center: LatLng; zoom: n
       clearLines();
       lines = next.map(addLine);
     },
+    getBounds() {
+      const b = map.getBounds();
+      if (!b) return null;
+      const sw = b.getSouthWest();
+      const ne = b.getNorthEast();
+      return { sw: { lat: sw.getLat(), lng: sw.getLng() }, ne: { lat: ne.getLat(), lng: ne.getLng() } };
+    },
+    onIdle(listener) {
+      const handler = () => listener();
+      k.maps.event.addListener(map, 'idle', handler);
+      return () => k.maps.event.removeListener(map, 'idle', handler);
+    },
     onClick(listener) {
       const handler = (e: any) => listener({ lat: e.latLng.getLat(), lng: e.latLng.getLng() });
       k.maps.event.addListener(map, 'click', handler);
